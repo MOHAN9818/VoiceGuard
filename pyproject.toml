@@ -1,0 +1,32 @@
+[project]
+name = "voiceguard"
+version = "0.1.0"
+description = "AI Voice Agent Safety and Invariant Verification Framework"
+readme = "README.md"
+authors = [
+    { name = "Mohan", email = "mohansaigalla06@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.1",
+    "groq>=1.7.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+voiceguard = "voiceguard:main"
+
+[build-system]
+requires = ["uv_build>=0.11.33,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "locust>=2.48.0",
+    "pytest>=9.2.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.17.6",
+]

@@ -1,0 +1,32 @@
+# Python-generated files
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+
+# Virtual environments
+.venv/
+
+# Local SQLite database and logs
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Frontend artifacts and dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
