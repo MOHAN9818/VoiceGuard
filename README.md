@@ -175,7 +175,7 @@ npm run dev
 All unit, integration, reliability, security, invariant, and concurrency tests mock external Groq calls and use isolated temporary SQLite databases:
 
 ```powershell
-# Backend test suite (73 tests)
+# Backend test suite (85 tests)
 uv run pytest
 
 # Backend linting and formatting
