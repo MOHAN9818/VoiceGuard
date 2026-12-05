@@ -4,7 +4,7 @@
 **Candidate Name:** Galla Mohan Sai
 **Institution & Roll Identifier:** VIT-AP University | 23BCE9818 
 **GitHub Repository Link:** https://github.com/MOHAN9818/VoiceGuard
-**Target Commit Hash:** 12522d57da086e7634fceada756ea265b47af01d
+**Target Commit Hash:** 373dafdda661c33aee35e41619aa2b58a850b124
 
 ---
 
