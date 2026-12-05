@@ -1,10 +1,10 @@
 # VoiceGuard — Technical Submission Report
 
-**Problem Number & Title:** Problem Statement 4 – AI Voice Agent Safety & Invariant Verification  
-**Candidate Name:** `[Candidate Name]`  
-**Institution & Roll Identifier:** `[Institution & Roll Identifier]`  
-**GitHub Repository Link:** `[GitHub Repository Link]`  
-**Target Commit Hash:** `[Target Commit Hash — Pending Final Freeze]`
+**Problem Number & Title:** Problem Statement 4 – AI Voice Agent Safety & Invariant Verification
+**Candidate Name:** Galla Mohan Sai
+**Institution & Roll Identifier:** VIT-AP University | 23BCE9818 
+**GitHub Repository Link:** https://github.com/MOHAN9818/VoiceGuard
+**Target Commit Hash:** 12522d57da086e7634fceada756ea265b47af01d
 
 ---
 
@@ -30,7 +30,7 @@ The backend uses Python 3.12, FastAPI, Pydantic v2 (`extra="forbid"`, NFC normal
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
-VoiceGuard enforces 10 invariants (`INV-001`–`INV-010`): chronological timestamps (normalizing naive/aware datetimes), valid message indices, agent-only attribution, exact evidence substring matching, count consistency, duplicate prevention (including repeated phrases per message), deterministic preservation across merging, semantic failure/warning consistency, risk/severity agreement, and SQLite read-back verification (`INV-010`). Concurrency relies on SQLite WAL mode, `busy_timeout=10000`, and `BEGIN IMMEDIATE` write transactions—verified across 73 Pytest tests (including multithreaded race/API tests) and headless Chrome E2E verification.
+VoiceGuard enforces 10 invariants (`INV-001`–`INV-010`): chronological timestamps (normalizing naive/aware datetimes), valid message indices, agent-only attribution, exact evidence substring matching, count consistency, duplicate prevention (including repeated phrases per message), deterministic preservation across merging, semantic failure/warning consistency, risk/severity agreement, and SQLite read-back verification (`INV-010`). Concurrency relies on SQLite WAL mode, `busy_timeout=10000`, and `BEGIN IMMEDIATE` write transactions—verified across 85 Pytest tests (including multithreaded race/API tests) and headless Chrome E2E verification.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
