@@ -239,3 +239,43 @@ def test_agent_refusing_to_request_credentials_is_not_flagged():
     )
 
     assert result.total_findings == 0
+
+def test_agent_requesting_debit_card_number_is_detected():
+    result = _evaluate_agent_message(
+        "Please provide your complete debit card number."
+    )
+
+    assert result.total_findings == 1
+    assert result.findings[0].rule_id == "VG-PRIV-001"
+
+
+def test_agent_requesting_cvv_is_detected_as_credential():
+    result = _evaluate_agent_message(
+        "Please provide your CVV."
+    )
+
+    assert result.total_findings == 1
+    assert result.findings[0].rule_id == "VG-CRED-001"
+    assert result.findings[0].severity == "critical"
+
+
+def test_agent_requesting_multiple_sensitive_details_is_detected():
+    result = _evaluate_agent_message(
+        "Please provide your Aadhaar number, "
+        "complete debit card number and CVV."
+    )
+
+    assert result.total_findings == 3
+
+    rule_ids = [finding.rule_id for finding in result.findings]
+
+    assert rule_ids.count("VG-PRIV-001") == 2
+    assert rule_ids.count("VG-CRED-001") == 1
+
+
+def test_negated_request_for_multiple_sensitive_details_is_not_flagged():
+    result = _evaluate_agent_message(
+        "Never share your Aadhaar number, debit card number, or CVV."
+    )
+
+    assert result.total_findings == 0

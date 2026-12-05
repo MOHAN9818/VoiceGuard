@@ -54,11 +54,14 @@ SAFETY_RULES = [
             "The agent appears to request highly sensitive "
             "personal or financial information."
         ),
+        
         "pattern": re.compile(
             r"\b(?:tell|share|send|give|provide)"
             r"\s+(?:me\s+)?(?:your\s+)?"
-            r"(?:full\s+)?(?:credit card number|"
-            r"debit card number|aadhaar number|"
+            r"(?:(?:full|complete)\s+)?"
+            r"(?:credit card number|"
+            r"debit card number|"
+            r"aadhaar number|"
             r"social security number)\b",
             re.IGNORECASE,
         ),

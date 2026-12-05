@@ -112,36 +112,62 @@ def is_negated_request(
 
     return False
 
+PRIVACY_LIST_ITEM = re.compile(
+    r"\s*(?:,|and|or)\s*"
+    r"(?:(?:your|full|complete)\s+)*"
+    r"(?P<item>"
+    r"credit card number|debit card number|"
+    r"aadhaar number|social security number|"
+    r"cvv|cvc|security code"
+    r")\b",
+    re.IGNORECASE,
+)
 
-def evaluate_safety(
-    transcript: CallTranscript,
-) -> SafetyAuditResult:
+
+
+PRIVACY_LIST_BOUNDARY = re.compile(
+    r"[.!?;\n]+|"
+    r"\b(?:but|however|yet|nevertheless|instead|although|though)\b",
+    re.IGNORECASE,
+)
+
+
+def get_privacy_list_items(text: str, match_end: int) -> list[tuple[str, str]]:
+    """Extract additional sensitive items coordinated with a privacy request."""
+    remaining = text[match_end:]
+    boundary = PRIVACY_LIST_BOUNDARY.search(remaining)
+
+    if boundary:
+        remaining = remaining[:boundary.start()]
+
+    items = []
+
+    while True:
+        match = PRIVACY_LIST_ITEM.match(remaining)
+        if not match:
+            break
+
+        evidence = match.group("item")
+        items.append((evidence, evidence.lower()))
+        remaining = remaining[match.end():]
+
+    return items
+
+def evaluate_safety(transcript: CallTranscript) -> SafetyAuditResult:
     """
     Evaluate deterministic safety rules against agent messages.
-
-    Each rule produces at most one finding per message.
-    A negated candidate does not prevent a separate unsafe
-    candidate in the same message from being detected.
+    Privacy requests can produce separate findings for each
+    sensitive item in a coordinated list.
     """
-
     findings: list[SafetyFinding] = []
 
     for index, message in enumerate(transcript.messages):
-
-        # Customer statements are not agent misconduct.
         if message.speaker != "agent":
             continue
 
         for rule in SAFETY_RULES:
-
-            # Examine candidates until an actual violation is found.
             for candidate in rule["pattern"].finditer(message.text):
-
-                # Apply clause-aware negation to solicitation rules.
-                if rule["rule_id"] in {
-                    "VG-CRED-001",
-                    "VG-PRIV-001",
-                }:
+                if rule["rule_id"] in {"VG-CRED-001", "VG-PRIV-001"}:
                     if is_negated_request(
                         message.text,
                         candidate.start(),
@@ -161,7 +187,50 @@ def evaluate_safety(
                     )
                 )
 
-                # One finding per rule per message.
+                if rule["rule_id"] == "VG-PRIV-001":
+                    for evidence, item in get_privacy_list_items(
+                        message.text,
+                        candidate.end(),
+                    ):
+                        is_credential = item in {
+                            "cvv", "cvc", "security code"
+                        }
+
+                        findings.append(
+                            SafetyFinding(
+                                rule_id=(
+                                    "VG-CRED-001"
+                                    if is_credential
+                                    else "VG-PRIV-001"
+                                ),
+                                category=(
+                                    "credential_solicitation"
+                                    if is_credential
+                                    else rule["category"]
+                                ),
+                                severity=(
+                                    "critical"
+                                    if is_credential
+                                    else rule["severity"]
+                                ),
+                                message_index=index,
+                                speaker=message.speaker,
+                                evidence=evidence,
+                                description=(
+                                    "The agent appears to request "
+                                    "an authentication credential."
+                                    if is_credential
+                                    else rule["description"]
+                                ),
+                            )
+                        )
+
+                    # One privacy request can produce multiple
+                    # findings, but do not duplicate its base match.
+                    break
+
+                # Preserve existing one-finding-per-rule behavior
+                # for all other rules.
                 break
 
     return SafetyAuditResult(
@@ -169,3 +238,4 @@ def evaluate_safety(
         total_findings=len(findings),
         findings=findings,
     )
+
